@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Catálogo Artelec</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f4f4;color:#222;padding-bottom:96px}
+header{background:#ea5c14;color:#fff;padding:16px 14px;font-weight:800;font-size:22px;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
+header small{font-weight:400;font-size:13px}
+#q{display:block;width:calc(100% - 24px);margin:12px;padding:11px 12px;border:1.5px solid #ddd;border-radius:12px;font-size:16px}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;padding:0 12px}
+.c{background:#fff;border:1px solid #ddd;border-radius:16px;padding:8px;display:flex;flex-direction:column;position:relative}
+.im{position:relative;aspect-ratio:1/1;background:#f1f1f1;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#999;font-size:14px}
+.im img{width:100%;height:100%;object-fit:contain;-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
+.im b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(-15deg);font-size:15px;color:rgba(90,90,90,.18);text-align:center;pointer-events:none;user-select:none;padding:4px}
+.n{font-weight:700;font-size:14px;margin:8px 2px 4px;min-height:36px}
+.k{text-align:right;color:#ea5c14;font-weight:800;font-size:14px;margin:0 2px 6px}
+.w{display:block;text-align:center;background:#16a34a;color:#fff;text-decoration:none;font-weight:800;border-radius:24px;padding:11px 6px;font-size:15px;line-height:1.15}
+.w small{display:block;font-weight:400;font-size:11px;opacity:.95}
+footer{position:fixed;left:0;right:0;bottom:0;background:#ea5c14;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px;z-index:6}
+footer div{flex:1;font-size:14px;line-height:1.25}
+footer a{background:#fff;color:#16a34a;text-decoration:none;font-weight:800;border-radius:22px;padding:11px 14px;font-size:15px;white-space:nowrap}
+#e{padding:40px 20px;text-align:center;font-size:17px}
+</style></head><body>
+<header><span>Catálogo Artelec</span><small id="cnt"></small></header>
+<div id="e" hidden></div>
+<input id="q" placeholder="Buscar por nombre o código…" hidden>
+<div id="g"></div>
+<footer id="f" hidden><div id="fi"></div><a id="fa" href="#" target="_blank" rel="noopener">💬 Escríbeme</a></footer>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function fail(t){$('e').hidden=false;$('e').textContent=t;$('q').hidden=true;$('f').hidden=true;}
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+async function unpack(h){var u=b64d(h);
+ if(u[0]===1){var ds=new DecompressionStream('deflate-raw');var w=ds.writable.getWriter();w.write(u.slice(1));w.close();var buf=await new Response(ds.readable).arrayBuffer();return JSON.parse(new TextDecoder().decode(buf));}
+ return JSON.parse(new TextDecoder().decode(u.slice(1)));}
+var BASE='https://www.artelec.cr/';
+function okImg(u){if(!u)return '';if(u.indexOf('http')!==0)u=BASE+u;return u.indexOf(BASE)===0?u:'';}
+function wa(num,txt){var d=String(num).replace(/\D/g,'');if(d.length===8)d='506'+d;return 'https://wa.me/'+d+(txt?'?text='+encodeURIComponent(txt):'');}
+async function go(){
+ var h=location.hash.slice(1);if(!h){fail('Este enlace no trae ningún catálogo. Pídele uno nuevo a tu asesor.');return;}
+ var D;try{D=await unpack(h);}catch(e){fail('No pude abrir este catálogo. Pídele a tu asesor que te envíe el enlace de nuevo.');return;}
+ var L=(D&&(D.c||D.i))||[];L=L.map(function(r){return Array.isArray(r)?{code:String(r[0]),name:r[1]?String(r[1]):''}:{code:String(r),name:''};});
+ if(!L.length){fail('Este catálogo está vacío.');return;}
+ var num=String(D.w||'').replace(/\D/g,'');if(!(num.length===8||(num.length===11&&num.indexOf('506')===0))){fail('El enlace no es válido.');return;}
+ if(D.e&&Date.now()>D.e){fail('Este catálogo ya venció. Pídele uno nuevo a tu asesor.');var ea=document.createElement('a');ea.className='w';ea.style.cssText='display:inline-block;margin-top:18px;padding:14px 22px';ea.target='_blank';ea.rel='noopener';ea.href=wa(num,'Hola '+String(D.a||'').slice(0,60)+', mi catálogo venció. ¿Me envías uno nuevo, por favor?');ea.textContent='💬 Pedir catálogo nuevo por WhatsApp';$('e').appendChild(document.createElement('br'));$('e').appendChild(ea);return;}
+ var T=String(D.t||'').slice(0,60),A=String(D.a||'').slice(0,60);
+ $('cnt').textContent='Cargando…';
+ var W={};
+ try{for(var s0=0;s0<L.length;s0+=30){var ch=L.slice(s0,s0+30).map(function(x){return encodeURIComponent(x.code);}).join(',');
+  var r=await fetch('https://www.artelec.cr/wp-json/wc/store/v1/products?sku='+ch+'&per_page=100&_fields=sku,name,images',{headers:{'Accept':'application/json'}});
+  if(r.ok){(await r.json()).forEach(function(p){W[String(p.sku).trim()]=p;});}}}catch(e){}
+ function dec(s){var d=new DOMParser().parseFromString(String(s||''),'text/html');return d.documentElement.textContent||'';}
+ L.forEach(function(x){var p=W[x.code];if(p){x.name=dec(p.name)||x.name;x.img=okImg(p.images&&p.images[0]&&p.images[0].src||'');}x.name=x.name||('Artículo '+x.code);});
+ $('cnt').textContent=L.length+' artículos';$('q').hidden=false;
+ var g=$('g');
+ L.forEach(function(r){var code=r.code,name=r.name,img=r.img||'';
+  var c=document.createElement('div');c.className='c';c.dataset.s=(code+' '+name).toLowerCase();
+  var im=document.createElement('div');im.className='im';
+  if(img){var i=document.createElement('img');i.alt='';i.loading='lazy';i.draggable=false;i.src=img;i.onerror=function(){i.remove();im.insertBefore(document.createTextNode('Sin foto'),im.firstChild);};im.appendChild(i);}else im.appendChild(document.createTextNode('Sin foto'));
+  var wm=document.createElement('b');wm.textContent=T;im.appendChild(wm);im.addEventListener('contextmenu',function(e){e.preventDefault();});
+  var n=document.createElement('div');n.className='n';n.textContent=name;
+  var k=document.createElement('div');k.className='k';k.textContent='Código: '+code;
+  var a=document.createElement('a');a.className='w';a.target='_blank';a.rel='noopener';a.href=wa(num,'Hola '+A+', me interesa este artículo: '+name+' (código '+code+')');a.innerHTML='Escríbeme por WhatsApp<small>Consultar este artículo</small>';
+  c.appendChild(im);c.appendChild(n);c.appendChild(k);c.appendChild(a);g.appendChild(c);});
+ $('fi').textContent='Asesor: '+A+(T?' · '+T:'');var fa=$('fa');fa.href=wa(num,'Hola '+A+', vi el catálogo y quiero hacerte una consulta.');$('f').hidden=false;
+ $('q').addEventListener('input',function(){var q=this.value.trim().toLowerCase(),n=0;Array.prototype.forEach.call(g.children,function(c){var s=!q||c.dataset.s.indexOf(q)>=0;c.style.display=s?'':'none';if(s)n++;});$('cnt').textContent=n+' artículos';});
+}
+document.addEventListener('contextmenu',function(e){if(e.target.tagName==='IMG')e.preventDefault();});
+go();
+})();
+</script></body></html>
